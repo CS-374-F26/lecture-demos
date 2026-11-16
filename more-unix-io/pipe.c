@@ -44,4 +44,29 @@ int main(void) {
 	}
 
 	// Pipes are an IPC mechanism (interprocess communication).
+	
+	// If you call read() on a pipe, normally it will hang
+	// until data is available in the pipe to be read.
+	// However, if the pipe's writing file DESCRIPTION is destroyed,
+	// the next read() call on the pipe in any / every process
+	// will return 0 immediately.
+	
+	// If you call write() on a pipe, it won't block generally speaking.
+	// It just writes the bytes into the pipe to eventually be consumed
+	// by some reader. However, if at the moment write() is called
+	// on a pipe, the reading file DESCRIPTION does not exist,
+	// SIGPIPE is raised in the writing process. By default,
+	// processes terminate and write a core dump in response to SIGPIPE.
+	// However, SIGPIPE's disposition is configurable. If the process
+	// catches SIGPIPE or ignores SIGPIPE, then write() will return -1
+	// and set errno to EPIPE.
+	
+	// The graceful, standard way of terminating IPC between two
+	// processes communicating via pipes:
+	// 1. When the writer wants to terminate, it closes its end of the
+	//    pipe.
+	// 2. The reader will eventually call read() and receive
+	//    0 as the return value. The reader now knows that the writer
+	//    will send no more data. The reader can close its end
+	//    of the pipe.
 }
