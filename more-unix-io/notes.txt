@@ -1,0 +1,37 @@
+Graceful termination with pipes:
+
+Suppose you've got two processes, A and B, and two pipes, 1 and 2.
+Suppose pipe 1 goes from A to B.
+Suppose pipe 2 is the inverse.
+
+Suppose that, at any point in time, either process could suddenly decide
+that they need to terminate.
+
+Remember: if a process tries writing to a pipe where the reading end
+has been destroyed, by default, SIGPIPE gets raised.
+
+So you have to be careful to avoid crashing processes unnecessarily.
+
+Let's assume process A wants to terminate.
+
+Solutions:
+1. Catch or ignore SIGPIPE.
+2. Conduct graceful termination carefully:
+   
+   Process A sends any last-minute CRUCIAL data that process B NEEDS to know
+   	about.
+   Process A close its writing descriptor for its writing pipe.
+   Process B will subsequently receive a return value of 0 on read().
+   Process B should detect this (e.g., with an if statement).
+   Process B now "knows" that process A has initiated the termination
+   	sequence.
+   Process B closes its reading descriptor for its reading pipe.
+   If there's any last-minute CRUCIAL data that process A NEEDS to know
+   	about, process B can send it now.
+   Process B then closes its writing descriptor for its writing pipe.
+   Process A calls read() until it returns 0.
+   Process A now knows that process B has closed its writing pipe, so no
+   	more data will ever arrive in the pipe.
+   Now it's safe for process A to close its reading descriptor for its
+   	reading pipe.
+   Now process A can terminate.

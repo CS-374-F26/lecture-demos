@@ -1,0 +1,117 @@
+A computer network is a system of computers that can communicate.
+
+A computer network is implemented via protocols stacked on top of each other.
+Not all computers in a network necessarily need to use the exact same
+protocol stack. However, there does generally need to be some overlap.
+In particular, the higher-layer protocols need to match (in TCP/IP
+model, layers 3+ need to match for communication to work, and also layers 1-2
+need to match between neighbors).
+
+There are different models / theoretical understandings of the various
+layers that make up a protocol stack:
+
+1. OSI model (pretty theoretical)
+2. TCP/IP model (very practical; closely aligns with how the internet works)
+
+TCP/IP model, there are five layers:
+1. Physical layer. Physical medium on which data / information is transmitted
+	and received. Common implementations: Twisted-pair copper cable,
+	fiber optic, radio waves
+2. Data link layer. Describes how data should be structured so that it
+	can be sent to and received by specific neighbors in a network.
+	Common implementations: Ethernet, WiFi, whatever mobile networks
+	use.
+3. Network layer. Primarily responsible for describing how data should
+	be structured so that it can be sent to and received by
+	arbitrary nodes (devices) in a network. Requires collaboration
+	between all nodes in the network. There is basically only one
+	common network-layer implementation: internet protocol (IP).
+	An IP address specifies the final target destination.
+
+	IPv4 addresses are 32-bit addresses. They're typically
+	written in dot-decimal notation.
+
+	124.213.12.92
+
+	There aren't enough possible unique IPv4 addresses.
+	There's a little over 4B possible IPv4 addresses.
+	There's something like 8B people on earth.
+
+	We're in the late stages of IPv4 address exhaustion.
+
+	The current band-aid solution to IPv4 address exhaustion is
+	network address translation (NAT). Basically, in, say, a home,
+	the internet-facing router has a public-facing, unique IPv4 
+	address that no other public-facing devices on the internet have.
+	However, the devices INSIDE the home do not have IPv4 addresses
+	that are public / unique on the internet. Instead, they have
+	private / internal IPv4 addresses that are unique strictly
+	within the confines of the home. The router then acts as
+	a sort of middle man, translating IP addresses and transport-layer
+	port numbers on the fly.
+
+	IPv6 addresses are 128-bit addresses. They're typically
+	written in a weird colon hexidecimal notation:
+
+	16FA:72DB:...
+4. Transport-layer. Describes how messages should be structured so that
+      they can be sent to and received by specific target sockets (communication
+      channels within specific processes). Sockets are identified
+      by port numbers (given the IP addresses). There are two
+      dominant implementations of the transport layer: TCP and UDP.
+      Transmission control protocol, user datagram protocol.
+      Basically, TCP is complicated in terms of features provided,
+      but very easy to use effectively. UDP is very simple in terms
+      of features provided, but if you need complicated features,
+      you must implement them yourself at the application layer.
+5. Application layer. Describes how application-level information should
+      be encoded within transport-layer PDUs (so that the information
+      can be understood by the final application that receives it).
+      There are millions of application-layer protocols. There
+      are some standardized ones: HTTP(S), DNS, SSH, SFTP, FTP, telnet,
+      whatever printers use, SMTP / POP3 / IMAP. But also, many programs
+      just roll their own application-layer protocols (e.g., multiplayer
+      video games).
+
+For assignment 5 (final project), you will write your own application-layer
+protocol built on top of TCP and IP. You'll use BSD sockets to interface
+with layers 1-4.
+
+TCP vs UDP:
+
+TCP is reliable. Every byte sent is (essentially) guaranteed to be
+received eventually. In order. Exactly once.
+
+UDP is not reliable. No guarantee that a byte sent will be received.
+Bytes can also be received out of order, or twice. If this is a problem
+for your application, you must solve it yourself at the application layer
+(or just use TCP).
+
+TCP, though, has some overhead. UDP has less.
+
+TCP is stream-oriented / connection-oriented. Before data can be sent
+via TCP, a connection must be established. Then, eventually, it should be
+torn down.
+
+UDP is fire-and-forget. There is no connection.
+
+
+
+
+
+
+A common architecture for computer networking at the application layer is
+a client/server architecture. A TCP server is a program that sits and waits
+and listens for new connection requests from TCP clients. Whenever a client
+sends it a new connection request, it can accept that request to establish
+the connection. A TCP client is a program that reaches out to a TCP server
+to establish connections.
+
+Once a connection is established, then the two peers can communicate.
+
+On *nix systems, communication between network peers is facilitated via
+BSD sockets. A BSD socket is kind of like a pipe, but it's
+usually bidirectional (through one socket, in one device, data can be
+sent and received). A BSD socket gets a file descriptor.
+
+
