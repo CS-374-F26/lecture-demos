@@ -1,3 +1,4 @@
+#include <string.h>
 #include <sys/socket.h> // Provides BSD sockets and functions for configuring
 			// them
 #include <arpa/inet.h>
@@ -80,6 +81,7 @@ int main(void) {
 
 	if (comm_socket_fd == -1) {
 		fprintf(stderr, "Error: accept()\n");
+		close(listening_socket_fd);
 		return 1;
 	}
 
@@ -91,6 +93,13 @@ int main(void) {
 	// is a 2-byte unsigned integer, so it must be between
 	// 0 and 65535. You should use 50000+.
 	
+	char buffer[1024] = {0};
+	read(comm_socket_fd, buffer, 1023);
 
+	printf("%s\n", buffer);
+
+	write(comm_socket_fd, "Hello, to you too!", strlen("Hello, to you too!"));
+
+	close(comm_socket_fd);
 	close(listening_socket_fd);
 }
