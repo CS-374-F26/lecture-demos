@@ -143,4 +143,31 @@ int main(void) {
 	// We still have to cover graceful connection termination for the
 	// purposes of the assignment 5 extra credit. We will cover it
 	// next Monday. It involves shutdown().
+	
+	// If two processes are communicating via two pipes (bidirectional),
+	// recall: the way to terminate the connection gracefully is:
+	// In the process that wants to terminate, send any remaining data
+	// that needs to be sent, then close the writing end of their writing
+	// pipe. The other process's subsequent read() calls will return 0.
+	// The other process detects this, sends its last remaining data to
+	// be sent, then closes its writing end of its writing pipe.
+	// The first process should call read() until it returns 0.
+	// Both processes can now close their reading ends of their reading
+	// pipes, then terminate.
+	//
+	// If you naively try to translate this procedure to socket programming
+	// via close(), things do not work. You need to be able to shut down
+	// one direction of communication at a time.
+	//
+	// This is possible, however, with the shutdown() function.
+	//
+	// To cleanly terminate socket connections:
+	//
+	// 1. Process A sends any last-minute data that it needs to send
+	// 2. Process A calls shutdown(comm_sock, SHUT_WR)
+	// 3. Process B detects a return value of 0 in a read() or recv()
+	//      call
+	// 4. Process B sends any last-minute data that it needs to send
+	// 5. Process A reads until read() or recv() returns 0
+	// 6. Both processes close() their sockets
 }

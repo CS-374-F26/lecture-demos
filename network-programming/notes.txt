@@ -115,3 +115,32 @@ usually bidirectional (through one socket, in one device, data can be
 sent and received). A BSD socket gets a file descriptor.
 
 
+
+
+TCP is one major transport-layer protocol. If you want to use it with BSD
+sockets, use  SOCK_STREAM for the socket type (and AF_INET or AF_INET6 for
+the protocol family).
+
+UDP is another major transport-layer protocol. If you want to use it with BSD
+sockets, use SOCK_DGRAM for the socket type.
+
+UDP is a much simpler protocol to implement, but it's harder to use as
+an application developer. TCP is stream-oriented, UDP is not. When sending
+data through a UDP socket, you can't just send an arbitrary array of bytes.
+Instead, you must package your bytes into datagrams.
+
+UDP does not offer any reliability features. If you need your application's
+communication to be reliable, you must implement these features in the
+application-layer protocol.
+
+A sequence number is an integer that tells you the ordering of data as it
+was sent.
+
+UDP is very commonly used for (realtime) conference streaming, application-layer
+protocols for networked multiplayer video games, generally realtime applications.
+
+
+BSD sockets support TCP, UDP, but also a whole host of other communication
+options. Bluetooth, AppleTalk, UNIX domain sockets (these are strictly
+for IPC within a single *nix machine; like pipes, but bidirectional; named
+and unnamed), raw IP packet communication.
