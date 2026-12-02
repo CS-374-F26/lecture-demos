@@ -58,18 +58,18 @@ int main(void) {
 	// select() lets you wait until one or more file descriptors within
 	// an fd_set is ready for reading, writing, or has a special
 	// exception that occurs.
+	/*
 	fd_set reading_fds;
 	FD_ZERO(&reading_fds);
 	FD_SET(pipe_fds[0], &reading_fds);
 	FD_SET(STDIN_FILENO, &reading_fds);
-	
-	fd_set writing_fds;
-	fd_set exception_fds;
-	FD_ZERO(&writing_fds);
-	FD_ZERO(&exception_fds);
+	*/
 
-	struct timeval timeout = {0};
-	timeout.tv_sec = 10; // 10-second timeout
+	struct pollfd pollfds[2];
+	pollfds[0].fd = pipe_fds[0];
+	pollfds[0].events = POLLIN;
+	pollfds[1].fd = STDIN_FILENO;
+	pollfds[1].events = POLLIN;
 
 	pid_t fork_result = fork();
 	if (fork_result == 0) {
@@ -78,6 +78,7 @@ int main(void) {
 		write(pipe_fds[1], "A", 1);
 		return 0;
 	} else {
+		close(pipe_fds[1]);
 		// Blocks until data is available to be read from one of the reading
 		// fds, or it is possible to write to one of the writing fds, or
 		// a special exception occurs on one of the exception fds
@@ -85,11 +86,12 @@ int main(void) {
 		// poll() has a very similar interface to select, but it's
 		// arguably easier to use, and also more efficient, and
 		// also has fewer constraints.
-		select(pipe_fds[0] + 1, &reading_fds, &writing_fds, &exception_fds, &timeout);
+		// select(pipe_fds[0] + 1, &reading_fds, NULL, NULL, NULL);
+		poll(pollfds, 2, -1);
 		
 		// Data is now available to be read from one of the monitored
 		// reading fds.
-		if (FD_ISSET(pipe_fds[0], &reading_fds)) {
+		if ((pollfds[0].revents & POLLIN) != 0) {
 			// Data is available in the pipe. We can read it
 			// until exhausted.
 			int data_available = 1;
@@ -103,5 +105,13 @@ int main(void) {
 				}
 			}
 		}
+
+		if ((pollfds[0].revents & POLLHUP) != 0) {
+			// The writing fd was closed, e.g., because the child
+			// process died.
+		}
+
+		// To be rigorous, you should always check for POLLHUP, POLLERR,
+		// and POLLNVAL, because they're always monitored implicitly.
 	}
 }
